@@ -65,8 +65,26 @@
 admin.{$DOMAIN} {
 	tls {$ADMIN_EMAIL}
 
-	# 所有请求走 admin 容器（Next.js standalone 监听 6534）
-	reverse_proxy admin:6534
+	# 关键：admin 客户端 bundle 用相对路径 fetch /api/*，
+	# 这里需要把 /api/* 反向代理到 server，让 admin 跨域调用看起来同域。
+	handle /api/* {
+		reverse_proxy server:6530
+	}
+
+	# 媒体上传文件读取（如富文本编辑器引用 /uploads/xxx）
+	handle /uploads/* {
+		reverse_proxy server:6530
+	}
+
+	# 健康检查（server 未加 API 前缀的 /health 端点）
+	handle /health {
+		reverse_proxy server:6530
+	}
+
+	# 其他所有请求走 admin 容器（Next.js standalone 监听 6534）
+	handle {
+		reverse_proxy admin:6534
+	}
 
 	# 压缩
 	encode gzip zstd
