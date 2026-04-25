@@ -192,6 +192,20 @@ chown -R 1001:1001 "${DATA_ROOT}/storage" || true
 chown -R 999:999 "${DATA_ROOT}/postgres" "${DATA_ROOT}/redis" || true
 
 # ============================================================
+# 5b. 下载 Caddyfile 到 DATA_ROOT
+#    （Portainer 部署 stack 时 ./ 相对路径无法跨容器解析，
+#     所以 Caddyfile 必须以绝对 host 路径挂载）
+# ============================================================
+log "下载 Caddyfile..."
+CADDYFILE_URL="https://raw.githubusercontent.com/${REPO_SLUG}/${BRANCH}/caddy/Caddyfile"
+if curl -fsSL --max-time 30 "$CADDYFILE_URL" -o "${DATA_ROOT}/caddy/Caddyfile.tmp"; then
+  mv "${DATA_ROOT}/caddy/Caddyfile.tmp" "${DATA_ROOT}/caddy/Caddyfile"
+  log "Caddyfile 下载成功 → ${DATA_ROOT}/caddy/Caddyfile"
+else
+  warn "Caddyfile 下载失败，请手动放置到 ${DATA_ROOT}/caddy/Caddyfile"
+fi
+
+# ============================================================
 # 6. Portainer CE
 # ============================================================
 PORTAINER_IMAGE="portainer/portainer-ce:latest"

@@ -164,7 +164,7 @@ services:
       DOMAIN: ${DOMAIN}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${DATA_ROOT:-/opt/bangnicms/data}/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ${DATA_ROOT:-/opt/bangnicms/data}/caddy/data:/data
       - ${DATA_ROOT:-/opt/bangnicms/data}/caddy/config:/config
       - ${DATA_ROOT:-/opt/bangnicms/data}/caddy/logs:/var/log/caddy
