@@ -32,6 +32,12 @@
 		reverse_proxy server:6530
 	}
 
+	# 安装向导端点（server 暴露在根路径，不在 /api 前缀下）
+	# /install (page) 由 Next.js admin 处理，但 install 客户端会跨域 fetch 到本主域
+	handle /install/* {
+		reverse_proxy server:6530
+	}
+
 	# 前台其他全部走 web
 	handle {
 		reverse_proxy web:6532
